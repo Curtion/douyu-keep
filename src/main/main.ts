@@ -67,6 +67,11 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  let isQuitting = false
+  app.on('before-quit', () => {
+    isQuitting = true
+  })
+
   const mainWindow = createWindow()
   const img = nativeImage.createFromPath(join(__dirname, './static/icon.png'))
   if (process.platform === 'darwin') {
@@ -83,7 +88,7 @@ app.whenReady().then(() => {
     },
     {
       label: '退出',
-      click: () => mainWindow.destroy(),
+      click: () => app.quit(),
     },
   ])
   tray.setToolTip('斗鱼续牌工具')
@@ -95,8 +100,12 @@ app.whenReady().then(() => {
     }
   })
   mainWindow.on('close', (event) => {
+    if (isQuitting) {
+      return
+    }
+
+    event.preventDefault()
     mainWindow.hide()
     mainWindow.setSkipTaskbar(true)
-    event.preventDefault()
   })
 })
